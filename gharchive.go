@@ -110,14 +110,17 @@ func (t *Timestamp) url() string {
 	return "https://data.gharchive.org/" + t.basename()
 }
 
-// TimestampsBetween creates a timestamp for each hour between two times.
+// TimestampsBetween returns timestamps for each hour between two times. t2 is
+// not included.
 func TimestampsBetween(t1, t2 time.Time) []Timestamp {
-	var timestamps []Timestamp
-	t := t1.Truncate(time.Hour)
+	start := t1.Truncate(time.Hour)
+	end := t2.Truncate(time.Hour)
 
-	for t.Before(t2) {
+	var timestamps []Timestamp
+
+	for t := start; t.Before(end); t = t.Add(time.Hour) {
 		timestamps = append(timestamps, Timestamp{Time: t})
-		t = t.Add(time.Hour)
 	}
+
 	return timestamps
 }
